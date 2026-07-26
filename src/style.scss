@@ -51,9 +51,19 @@ main {
   flex-direction: column;
   align-items: center;
 }
+
 code {
   font-family: consolas, Menlo, monospace;
+  border: 1px solid var(--c-2);
+  padding: 1px;
+  border-radius: 3px;
+
+  &.key {
+    background-color: var(--c-2);
+    color: var(--c-4);
+  }
 }
+
 .divition {
   position: relative;
   display: inline-block;
@@ -102,6 +112,10 @@ code {
 }
 
 .command-help {
+  &__lvl--sub p {
+    display: flex;
+    flex-direction: column;
+  }
   &__layout {
     &--root {
       @include layout(row);
@@ -124,11 +138,8 @@ code {
     }
     &--sub {
       display: none;
-
       p {
         font-size: 12px;
-        display: flex;
-        flex-direction: column;
       }
     }
   }

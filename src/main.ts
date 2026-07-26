@@ -12,14 +12,13 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
           [
             [
               ["theme &lt;color-theme&gt;", "设置颜色主题"],
-              ["history &lt;option&gt;", "设置历史记录 (参照 /doc history)"],
+              ["history &lt;option&gt;", "设置历史记录 (参照 <code>/doc history</code>)"],
               ["engine &lt;engine-name&gt;", "设置搜索引擎"],
-              ["hitokoto &lt;option&gt;", "设置一言 (仅屏幕宽&gt;550px才会生效)"],
-              ["goto &lt;url&gt;", "直接前往 url"]
+              ["hitokoto &lt;option&gt;", "设置一言 (参照 <code>/doc hitokoto</code>)"]
             ],
             [
               ["data &lt;option&gt;", "导入/导出数据"],
-              ["doc &lt;keyword&gt;", "查看文档 (更多起始页技巧已在 /doc tricks 中阐明)"],
+              ["doc &lt;keyword&gt;", "查看文档 (更多起始页技巧已在 <code>/doc tricks</code> 中阐明)"],
               ["disable-command", "关闭命令"],
               ["/&lt;keywords&gt;", "正常搜索以 \"/\" 开头的关键词 (前两个\"/\"会被合并为一个\"/\")"]
             ]
@@ -36,7 +35,10 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
     <div class="command-help__lvl--sub command-help__scope--theme">
       ${
         [
-          ["&lt;color 输入框高亮&gt; &lt;color 输入文本&gt; &lt;color 输入框&gt; &lt;color 背景&gt;", "自定义 (参数详情见/doc colorpattern)"],
+          [
+            "&lt;color 输入框高亮&gt; &lt;color 输入文本&gt; &lt;color 输入框&gt; &lt;color 背景&gt;",
+            "自定义 (参数详情见<code>/doc colorpattern</code>)"
+          ],
           ["light", "亮色 (fff eee 999 121212)"],
           ["dark", "暗色 (000 111 666 ededed)"]
         ].map(
@@ -83,8 +85,8 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
     <div class="command-help__lvl--sub command-help__scope--engine-commands">
       ${
         [
-          ["set &lt;name&gt; &lt;url&gt;", "添加/修改搜索引擎 (参数用法: /doc set-engines)"],
-          ["unset &lt;name&gt;", "删除搜索引擎 (参考: /doc del-engines)"],
+          ["set &lt;name&gt; &lt;url&gt;", "添加/修改搜索引擎 (参数用法: <code>/doc set-engines</code>)"],
+          ["unset &lt;name&gt;", "删除搜索引擎 (参考: <code>/doc del-engines</code>)"],
           ["reset", "将配置的搜索引擎恢复到初始状态 (没有确认, <b>请三思而后行</b>)"]
         ].map(
           (engine: string[]) => `<p>/engine ~ ${engine[0]} <span class="description">${engine[1]}</span></p>`
@@ -129,7 +131,7 @@ let hitokotoAvailable: boolean = Boolean(localStorage.getItem("hitokoto-availabl
 let docActive: boolean = false;
 let helpDocs: Record<string, {content: string, cmd: string}> = {
   "set-engines": {
-    content: "<p>name 要求只能有英文字母,数字,下划线或横杠;<br>url 不需要引号包裹,也不能包含空格(使用%20代替)</p>",
+    content: "<p><code>name</code> 要求只能有英文字母,数字,下划线或横杠;<br><code>url</code> 不需要引号包裹,也不能包含空格(使用<code>%20</code>代替)</p>",
     cmd: "/engine ~ set "
   },
   "del-engines": {
@@ -137,15 +139,26 @@ let helpDocs: Record<string, {content: string, cmd: string}> = {
     cmd: "/engine ~ unset "
   },
   "history": {
-    content: "<p>关闭标签页后网页内保存的历史数据将会被清除<br>按下↑或↓浏览当前会话的搜索历史</p>",
+    content: "<p>关闭标签页后网页内保存的历史数据将会被清除<br>按下 <code class=\"key\">↑</code> 或 <code class=\"key\">↓</code> 浏览当前会话的搜索历史</p>",
     cmd: "/history "
   },
+  "hitokoto": {
+    content: "<p>这里的所有相关设置全部仅宽 &gt; 550px 才会生效<br>获取hitokoto失败时, 默认不显示hitokoto; 若运行了<code>/hitokoto show</code>还是不显示hitokoto, 请尝试<code>/hitokoto refresh</code><br>hitokoto的内容<b>不能代表本站立场</b></p>",
+    cmd: "/hitokoto "
+  },
   "colorpattern": {
-    content: "<p>参数color可以填 rrggbb型 或者 rgb型 (都不带#) 但不支持填颜色短语<br>可以填 ~ 代表当前颜色<br>exp. /theme ~ ~ ~ 000</p>",
+    content: "<p>参数<code>color</code>可以填 <code>rrggbb</code>型 或者 <code>rgb</code>型 (都不带<code>#</code>) 但不支持填颜色短语<br>可以填 <code>~</code> 代表当前颜色<br>exp. <code>/theme ~ ~ ~ 000</code></p>",
     cmd: "/theme "
   },
   "tricks": {
-    content: "<p>欢迎使用lcmtop-starter, 下面是一些使用技巧<br>输入框默认为聚焦状态, 此时可以按ESC失焦<br>在失焦状态下, 按下 \"/\" 聚焦输入框<br>聚焦状态下再次按下 \"/\" 可以进入命令模式 (最明显的就是下面的命令补全)<br>关于历史记录的操作方法已在 /doc history 中阐明<br>设备要求可以去 /doc device-req 看</p>",
+    content: `<p>
+      欢迎使用lcmtop-starter, 下面是一些使用技巧
+      <br>输入框默认为聚焦状态, 此时可以按 <code class=\"key\">ESC</code> 失焦
+      <br>在失焦状态下, 按下 <code class="key">/</code> 聚焦输入框
+      <br>聚焦状态下再次按下 <code class="key">/</code> 可以进入命令模式 (最明显的就是下面的命令补全)
+      <br>关于历史记录的操作方法已在<code>/doc history</code>中阐明
+      <br>设备要求可以去<code>/doc device-req</code>查看
+    </p>`,
     cmd: ""
   },
   "device-req": {
@@ -264,10 +277,8 @@ $text.on('keydown', (event: JQuery.KeyboardEventBase) => {
         historyContent.splice(historyIdx);
       }
     }
+    const chitokoto: string = ((($(window).width() ?? 500) > 550) && hitokotoAvailable ? rawHitokoto : "");
     if (rawQuery.startsWith("/") && commandMode) {
-      if (historyEnabled) {
-        historyContent.push(rawQuery);
-      }
       try {
         const kwSplits: string[] = rawQuery.split(" ");
         const rootKw: string = kwSplits[0];
@@ -384,14 +395,6 @@ $text.on('keydown', (event: JQuery.KeyboardEventBase) => {
               showError(`不知道你要怎么设置一言 /hitokoto <b>${htmlEscape(subKw)}</b>`);
             }
             break;
-          case "/goto":
-            subKw = kwSplits[1]
-            if (!(/^https?:\/\//.test(subKw))) {
-              subKw = "http://" + subKw;
-            }
-
-            window.open(subKw, "_blank");
-            break;
           case "/doc":
             subKw = kwSplits[1];
             if (helpDocs[subKw]) {
@@ -471,19 +474,18 @@ $text.on('keydown', (event: JQuery.KeyboardEventBase) => {
         }
         commandHelps[activePart].css({"display": "none"});
       } catch (e) {
-        showError(`参数没传对: ${e}`, false);
+        showError(`参数没传对`, false);
       }
     } else {
-      const chitokoto: string = ((($(window).width() ?? 500) > 550) && hitokotoAvailable ? rawHitokoto : "");
       const query: string = encodeURIComponent(rawQuery || chitokoto);
-      if (historyEnabled) {
-        if ((rawQuery || chitokoto) && historyContent[historyContent.length-1] != (rawQuery || chitokoto)) {
-          historyContent.push(rawQuery || chitokoto);
-        } else {
-          historyIdx -= 1;
-        }
-      }
       window.open(engines[searchEngine].replace(/%s/g, query), "_blank");
+    }
+    if (historyEnabled) {
+      if ((rawQuery || chitokoto) && historyContent[historyContent.length-1] != (rawQuery || chitokoto)) {
+        historyContent.push(rawQuery || chitokoto);
+      } else {
+        historyIdx -= 1;
+      }
     }
   } else if (event.key === 'ArrowUp') {
     event.preventDefault();
