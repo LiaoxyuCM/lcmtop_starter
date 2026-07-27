@@ -143,7 +143,7 @@ let helpDocs: Record<string, {content: string, cmd: string}> = {
     cmd: "/history "
   },
   "hitokoto": {
-    content: "<p>这里的所有相关设置全部仅宽 &gt; 550px 才会生效<br>获取hitokoto失败时, 默认不显示hitokoto; 若运行了<code>/hitokoto show</code>还是不显示hitokoto, 请尝试<code>/hitokoto refresh</code><br>hitokoto的内容<b>不能代表本站立场</b></p>",
+    content: "<p>这里的所有相关设置全部仅宽 &gt; 550px 才会生效<br>获取hitokoto失败时, 默认不显示hitokoto; 若运行了<code>/hitokoto show</code>还是不显示hitokoto, 请尝试<code>/hitokoto refresh</code><br>hitokoto的内容由v1.hitokoto.cn提供, <b>不能完全代表本站立场</b></p>",
     cmd: "/hitokoto "
   },
   "colorpattern": {
