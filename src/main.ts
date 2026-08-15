@@ -19,7 +19,6 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
             [
               ["data &lt;option&gt;", "导入/导出数据"],
               ["doc &lt;keyword&gt;", "查看文档 (更多起始页技巧已在 <code>/doc tricks</code> 中阐明)"],
-              ["disable-command", "关闭命令"],
               ["/&lt;keywords&gt;", "正常搜索以 \"/\" 开头的关键词 (前两个\"/\"会被合并为一个\"/\")"]
             ]
           ].map(
@@ -104,7 +103,6 @@ import $ from "jquery";
 // Focus input bar
 const $text = $(".eng-c");
 // Init
-let commandMode: boolean = true;
 let historyEnabled: boolean = Boolean(localStorage.getItem("history") ?? true);
 let historyContent: string[] = [];
 let historyIdx: number = -1;
@@ -278,7 +276,7 @@ $text.on('keydown', (event: JQuery.KeyboardEventBase) => {
       }
     }
     const chitokoto: string = ((($(window).width() ?? 500) > 550) && hitokotoAvailable ? rawHitokoto : "");
-    if (rawQuery.startsWith("/") && commandMode) {
+    if (rawQuery.startsWith("/")) {
       try {
         const kwSplits: string[] = rawQuery.split(" ");
         const rootKw: string = kwSplits[0];
@@ -465,9 +463,6 @@ $text.on('keydown', (event: JQuery.KeyboardEventBase) => {
               showError(`不知道你要对数据干什么 /data <b>${htmlEscape(subKw)}</b>`);
             }
             break;
-          case "/disable-command":
-            commandMode = false;
-            break;
           default:
             showError(`不知道你想使用什么命令 /<b>${htmlEscape(rootKw.slice(1))}</b>`);
             break;
@@ -503,9 +498,6 @@ $text.on('keydown', (event: JQuery.KeyboardEventBase) => {
 });
 $text.on("input", () => {
   // commandhelp
-  if (!commandMode) {
-    return;
-  }
   rawQuery = String($text.val());
   commandHelps[activePart].css({"display": "none"});
   parts.some((part: string) => {
