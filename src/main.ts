@@ -35,10 +35,6 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
     <div class="command-help__lvl--sub command-help__scope--theme">
       ${
         [
-          [
-            "&lt;color 输入框高亮&gt; &lt;color 输入文本&gt; &lt;color 输入框&gt; &lt;color 背景&gt;",
-            "自定义 (参数详情见<code>/doc colorpattern</code>)"
-          ],
           ["light", "亮色 (fff eee 999 121212)"],
           ["dark", "暗色 (000 111 666 ededed)"]
         ].map(
@@ -295,37 +291,6 @@ $text.on('keydown', (event: JQuery.KeyboardEventBase) => {
               renderBgCustomTheme(themeTemp);
               customTheme = [...themeTemp];
               localStorage.setItem("custom-theme", themeTemp.join(" "));
-            } else if (colorpattern.test(kwSplits[1])) {
-              if (
-                 !colorpattern.test(kwSplits[2])
-              || !colorpattern.test(kwSplits[3])
-              || !colorpattern.test(kwSplits[4])
-              ) {
-                let nErr: number = 1;
-                let nNerr: number[] = [];
-                for (let i: number = 2; i < 5; i++) {
-                  if (colorpattern.test(kwSplits[i])) {
-                    nNerr.push(i);
-                  } else {
-                    nErr = i;
-                    break;
-                  }
-                }
-                showError(`颜色不合法 /theme ${htmlEscape(kwSplits[1])} ${
-                  htmlEscape(nNerr.map((i: number) => kwSplits[i] + " ").join(""))
-                }<b>${htmlEscape(kwSplits[nErr])}</b>`);
-              } else {
-                const themeLs: string[] = [...kwSplits].slice(1).map((clr: string, idx: number) => {
-                  if (clr == "~") {
-                    return customTheme[idx];
-                  } else {
-                    return clr;
-                  }
-                });
-                renderBgCustomTheme(themeLs);
-                customTheme = [...themeLs];
-                localStorage.setItem("custom-theme", themeLs.join(" "));
-              }
             } else {
               showError(`不知道你想设什么主题 /theme <b>${htmlEscape(subKw)}</b>`);
             }
