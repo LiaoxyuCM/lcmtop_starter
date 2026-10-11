@@ -1,0 +1,95 @@
+main
+  .divition
+    input.eng-c(type="text" name="q" autocomplete="off" placeholder="请打开JavaScript，否则起始页没有任何作用" autofocus)
+
+  .command-help__lvl--root
+    .command-help__lvl--sub.command-help__scope--
+      .command-help__layout--root
+        -
+          const layouts = [
+            [
+              ["theme &lt;color-theme&gt;", "设置颜色主题"],
+              ["history &lt;option&gt;", "设置历史记录 (参照 <code>/doc history</code>)"],
+              ["engine &lt;engine-name&gt;", "设置搜索引擎"],
+              ["hitokoto &lt;option&gt;", "设置一言 (参照 <code>/doc hitokoto</code>)"]
+            ],
+            [
+              ["data &lt;option&gt;", "导入/导出数据"],
+              ["doc &lt;keyword&gt;", "查看文档 (更多起始页技巧已在 <code>/doc tricks</code> 中阐明)"],
+              ["disable-command", "关闭命令"],
+              ["/&lt;keywords&gt;", "正常搜索以 \"/\" 开头的关键词 (前两个\"/\"会被合并为一个\"/\")"]
+            ]
+          ]
+        each layout in layouts
+          .command-help__layout--sub
+            each cmd in layout
+              p
+                | /!{cmd[0]} 
+                span.description !{cmd[1]}
+
+    .command-help__lvl--sub.command-help__scope--theme
+      -
+        const themes = [
+          ["light", "亮色 (fff eee 999 121212)"],
+          ["dark", "暗色 (000 111 666 ededed)"]
+        ]
+      each theme in themes
+        p
+          | /theme !{theme[0]} 
+          span.description !{theme[1]}
+
+    .command-help__lvl--sub.command-help__scope--history.command-help__desc-align--right
+      -
+        const historyOptions = [
+          ["enable", "记录历史"],
+          ["disable", "停止记录历史"],
+          ["clear", "清除历史"]
+        ]
+      each historyOption in historyOptions
+        p
+          | /history !{historyOption[0]} 
+          span.description !{historyOption[1]}
+
+    .command-help__lvl--sub.command-help__scope--hitokoto.command-help__desc-align--right
+      -
+        const hitokotoOptions = [
+          ["show", "显示一言"],
+          ["hide", "隐藏一言"],
+          ["refresh", "刷新"]
+        ]
+      each hitokoto in hitokotoOptions
+        p
+          | /hitokoto !{hitokoto[0]} 
+          span.description !{hitokoto[1]}
+
+    .command-help__lvl--sub.command-help__scope--data
+      -
+        const dataOptions = [
+          ["export clipboard", "导出数据至剪贴板"],
+          ["export file", "导出数据并下载成文件"],
+          ["import &lt;data 粘贴JSON数据&gt;", "导入数据 (1. 由于技术原因, 暂不支持文件上传; 2. <b>只能导入你信任的数据</b>)"]
+        ]
+      each dataOption in dataOptions
+        p
+          | /data !{dataOption[0]} 
+          span.description !{dataOption[1]}
+
+    .command-help__lvl--sub.command-help__scope--engine
+      p
+        | /engine ~ &lt;option&gt; &lt;parameter(s)&gt; 
+        span.description 添加/删除/修改搜索引擎
+
+    .command-help__lvl--sub.command-help__scope--engine-commands
+      -
+        const engines = [
+          ["set &lt;name&gt; &lt;url&gt;", "添加/修改搜索引擎 (参数用法: <code>/doc set-engines</code>)"],
+          ["unset &lt;name&gt;", "删除搜索引擎 (参考: <code>/doc del-engines</code>)"],
+          ["reset", "将配置的搜索引擎恢复到初始状态 (没有确认, <b>请三思而后行</b>)"]
+        ]
+      each engine in engines
+        p
+          | /engine ~ !{engine[0]} 
+          span.description !{engine[1]}
+
+  .doc-help__lvl--root
+    .doc-help__lvl--sub
