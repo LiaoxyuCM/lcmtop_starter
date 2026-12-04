@@ -196,6 +196,37 @@ $text.on('keydown', (event: JQuery.KeyboardEventBase) => {
               renderBgCustomTheme(themeTemp);
               customTheme = [...themeTemp];
               localStorage.setItem("custom-theme", themeTemp.join(" "));
+            } else if (colorpattern.test(kwSplits[1])) {
+              if (
+                 !colorpattern.test(kwSplits[2])
+              || !colorpattern.test(kwSplits[3])
+              || !colorpattern.test(kwSplits[4])
+              ) {
+                let nErr: number = 1;
+                let nNerr: number[] = [];
+                for (let i: number = 2; i < 5; i++) {
+                  if (colorpattern.test(kwSplits[i])) {
+                    nNerr.push(i);
+                  } else {
+                    nErr = i;
+                    break;
+                  }
+                }
+                showError(`颜色不合法 /theme ${htmlEscape(kwSplits[1])} ${
+                  htmlEscape(nNerr.map((i: number) => kwSplits[i] + " ").join(""))
+                }<b>${htmlEscape(kwSplits[nErr])}</b>`);
+              } else {
+                const themeLs: string[] = [...kwSplits].slice(1).map((clr: string, idx: number) => {
+                  if (clr == "~") {
+                    return customTheme[idx];
+                  } else {
+                    return clr;
+                  }
+                });
+                renderBgCustomTheme(themeLs);
+                customTheme = [...themeLs];
+                localStorage.setItem("custom-theme", themeLs.join(" "));
+              }
             } else {
               showError(`不知道你想设什么主题 /theme <b>${htmlEscape(subKw)}</b>`);
             }
@@ -253,7 +284,15 @@ $text.on('keydown', (event: JQuery.KeyboardEventBase) => {
             break;
           case "/hitokoto":
             subKw = kwSplits[1];
-            if (subKw == "show") {
+            if (subKw == "favorite") {
+              if (navigator.clipboard) {
+                navigator.clipboard.writeText(rawHitokoto).catch(_ => {
+                  showError("文本复制失败", false);
+                });
+              } else {
+                showError("浏览器不支持navigator.clipboard, 请更换新版浏览器", false);
+              }
+            } else if (subKw == "show") {
               hitokotoAvailable = true;
               localStorage.setItem("hitokoto-available", ".");
             } else if (subKw == "hide") {
@@ -295,17 +334,18 @@ $text.on('keydown', (event: JQuery.KeyboardEventBase) => {
                 anchor.download = 'starterdata.json';
                 anchor.click();
               } else if (kwSplits[2] == "clipboard") {
-                setTimeout(async () => {
-                  if (navigator.clipboard) {
-                    await navigator.clipboard.writeText(data2export);
+                if (navigator.clipboard) {
+                  navigator.clipboard.writeText(data2export).then(() => {
                     $(".doc-help__lvl--sub")
                       .html("已复制到剪贴板")
                       .css({display: "block"});
                     docActive = true;
-                  } else {
-                    showError("浏览器不支持navigator.clipboard, 请更换新版浏览器", false);
-                  }
-                }, 0);
+                  }).catch(_ => {
+                    showError("文本复制失败", false);
+                  });
+                } else {
+                  showError("浏览器不支持navigator.clipboard, 请更换新版浏览器", false);
+                }
               } else {
                 showError(`你要怎么导入数据? /data export <b>${htmlEscape(kwSplits[2])}</b>`);
               }

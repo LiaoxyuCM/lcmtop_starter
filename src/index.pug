@@ -30,6 +30,10 @@ main
     .command-help__lvl--sub.command-help__scope--theme
       -
         const themes = [
+          [
+            "&lt;color 输入框高亮&gt; &lt;color 输入文本&gt; &lt;color 输入框&gt; &lt;color 背景&gt;",
+            "自定义 (参数详情见<code>/doc colorpattern</code>)"
+          ],
           ["light", "亮色 (fff eee 999 121212)"],
           ["dark", "暗色 (000 111 666 ededed)"]
         ]
@@ -53,6 +57,7 @@ main
     .command-help__lvl--sub.command-help__scope--hitokoto.command-help__desc-align--right
       -
         const hitokotoOptions = [
+          ["favorite", "复制该一言到剪贴板"],
           ["show", "显示一言"],
           ["hide", "隐藏一言"],
           ["refresh", "刷新"]
