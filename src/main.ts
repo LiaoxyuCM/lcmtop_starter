@@ -223,7 +223,6 @@ function collectSuggestions(query: string): string[] {
 }
 
 let suggestions: string[] = [];
-let suggestionIdx: number = -1;
 
 // Dim help entries that don't match the current query (uses .ign class).
 // Matches against commandDefs entries inside each scope, not the DOM textContent.
@@ -254,10 +253,9 @@ function filterHelp() {
         if (!matches) $el.addClass("ign");
         return;
       }
-      const cmdLower = def.toLowerCase();
       const matches =
-        cmdLower.startsWith(lastToken) ||
-        (lastToken !== "" && cmdLower.includes(lastToken));
+        def.startsWith("/" + lastToken) ||
+        (tokens.length > 1 && def.includes(lastToken));
       if (!matches) $(el).addClass("ign");
     });
   });
@@ -319,12 +317,10 @@ $text.on('keydown', (event: JQuery.KeyboardEventBase) => {
   }
   if (event.key === 'Escape') {
     event.preventDefault();
-    suggestionIdx = -1;
     $text.trigger("blur");
   } else if (event.key === 'Enter') {
     rawQuery = (String($text.val() ?? "")).trim();
     $text.val("");
-    suggestionIdx = -1;
     if (historyEnabled) {
       historyIdx += 1;
       if (historyContent[historyIdx]) {
@@ -570,7 +566,6 @@ $text.on("input", () => {
     return;
   }
   rawQuery = String($text.val());
-  suggestionIdx = -1;
   commandHelps[activePart].css({"display": "none"});
 
   // Filter (dim) non-matching help entries using commandDefs
