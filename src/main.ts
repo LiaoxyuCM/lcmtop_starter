@@ -56,7 +56,8 @@ let helpDocs: Record<string, {content: string, cmd: string}> = {
       欢迎使用lcmtop-starter, 下面是一些使用技巧
       <br>输入框默认为聚焦状态, 此时可以按 <code class=\"key\">ESC</code> 失焦
       <br>在失焦状态下, 按下 <code class="key">/</code> 聚焦输入框
-      <br>聚焦状态下再次按下 <code class="key">/</code> 可以进入命令模式 (最明显的就是下面的命令补全)
+      <br>聚焦状态下再次按下 <code class="key">/</code> 可以进入命令模式 (最明显的就是下面的命令提示)
+      <br>可以按Tab进行命令补全
       <br>关于历史记录的操作方法已在<code>/doc history</code>中阐明
       <br>设备要求可以去<code>/doc device-req</code>查看
     </p>`,
@@ -157,6 +158,111 @@ function updateClock(){
   requestAnimationFrame(updateClock);
 }
 updateClock();
+
+//////////////////////////
+// Command autocomplete & filtering helpers
+// Structured command definitions keyed by the `part` scope they belong to.
+// Each entry: [commandPrefix, description]
+// The `part` key maps to .command-help__scope--<part> in the DOM.
+const commandDefs: Record<string, string[]> = {
+  "": [
+    "/theme", "/history", "/engine", "/hitokoto", "/data", "/doc", "/disable-command", "//"
+  ],
+  "theme": ["light", "dark"],
+  "history": ["enable", "disable", "clear"],
+  "engine": [],
+  "engine-commands": ["set", "unset", "reset"],
+  "hitokoto": ["favorite", "show", "hide", "refresh"],
+  "data": ["export clipboard", "export file", "import"]
+};
+
+// Returns the ordered list of `parts` scopes that apply to a given query prefix.
+function scopesForQuery(query: string): string[] {
+  const q = query.startsWith("/") ? query : "/" + query;
+  const out: string[] = [""];
+  // Match longest first so engine-commands beats engine
+  const ordered = parts.slice().sort((a, b) => b.length - a.length);
+  ordered.forEach(p => {
+    if (!p) return;
+    const ptc = p == "engine-commands" ? "engine ~ " : p + " ";
+    if (q.startsWith(`/${ptc}`)) out.push(p);
+  });
+  return out;
+}
+
+// Build full suggestion strings for a given scope + its prefix.
+function suggestionsForScope(scope: string): string[] {
+  const defs = commandDefs[scope] ?? [];
+  const prefix = scope === "" ? "/" :
+    scope === "engine-commands" ? "/engine ~ " : `/${scope} `;
+  return defs.map(d => prefix + d);
+}
+
+// Static suggestion list: all commands from all scopes (used for prefix/root completion).
+function allSuggestions(): string[] {
+  const out: string[] = [];
+  Object.keys(commandDefs).forEach(scope => {
+    if (scope === "") {
+      // root entries are already full commands
+      commandDefs[""].forEach(d => out.push(d));
+    } else {
+      out.push(...suggestionsForScope(scope));
+    }
+  });
+  return [...new Set(out)];
+}
+
+// Suggestions relevant to the current query: prefer the most specific active scope.
+function collectSuggestions(query: string): string[] {
+  const scopes = scopesForQuery(query);
+  const specific = scopes[scopes.length - 1];
+  if (specific !== "") {
+    return suggestionsForScope(specific);
+  }
+  return allSuggestions();
+}
+
+let suggestions: string[] = [];
+let suggestionIdx: number = -1;
+
+// Dim help entries that don't match the current query (uses .ign class).
+// Matches against commandDefs entries inside each scope, not the DOM textContent.
+function filterHelp() {
+  $(".command-help__layout--sub p, .command-help__lvl--sub > p").removeClass("ign");
+  const q = rawQuery.trim().toLowerCase();
+  if (!q.startsWith("/")) return;
+
+  const tokens = q.split(/\s+/);
+  const lastToken = tokens[tokens.length - 1].replace(/^\//, "");
+
+  // For every scope, compute which of its defined commands match.
+  parts.forEach(part => {
+    const $scope = commandHelps[part];
+    if (!$scope || $scope.length === 0) return;
+    const defs = commandDefs[part] ?? [];
+    // Find <p> elements within this scope in order; commandDefs order == rendered order
+    const $ps = $scope.find(".command-help__layout--sub p, .command-help__lvl--sub > p");
+    $ps.each((i, el) => {
+      const def = defs[i];
+      if (def == null) {
+        // Extra <p>s (e.g. custom engines) match by their own suffix
+        const $el = $(el);
+        const text = $el.clone().children(".description").remove().end().text().trim().toLowerCase();
+        const matches =
+          text.startsWith(q) ||
+          (lastToken !== "" && text.includes(lastToken));
+        if (!matches) $el.addClass("ign");
+        return;
+      }
+      const cmdLower = def.toLowerCase();
+      const matches =
+        cmdLower.startsWith(lastToken) ||
+        (lastToken !== "" && cmdLower.includes(lastToken));
+      if (!matches) $(el).addClass("ign");
+    });
+  });
+}
+
 // Handle search
 $text.on('keydown', (event: JQuery.KeyboardEventBase) => {
   // do search and commands
@@ -166,12 +272,59 @@ $text.on('keydown', (event: JQuery.KeyboardEventBase) => {
       .css({display: "none"});
     docActive = false;
   }
+  if (event.key === 'Tab') {
+    event.preventDefault();
+    if (!commandMode) return;
+    rawQuery = String($text.val() ?? "");
+    if (!rawQuery.startsWith("/")) return;
+
+    // Split preserving whitespace so earlier tokens stay intact
+    const tokens: string[] = rawQuery.split(/(\s+)/);
+    const lastIdx: number = tokens.length - 1;
+    const lastTok: string = tokens[lastIdx];
+    const lowLast: string = lastTok.toLowerCase();
+
+    suggestions = collectSuggestions(rawQuery);
+
+    // Strategy: find every suggestion that could yield a next word.
+    // We complete exactly ONE word, so we compute the set of distinct
+    // words that would be inserted and require it to be a singleton.
+    const insertedWords: string[] = [];
+
+    suggestions.forEach(s => {
+      const sLow = s.toLowerCase();
+      // Case A: suggestion starts with the entire current query -> next word
+      if (sLow.startsWith(rawQuery.toLowerCase()) && sLow !== rawQuery.toLowerCase()) {
+        const rest = s.slice(rawQuery.length);
+        const w = rest.split(/\s+/)[0];
+        if (w) insertedWords.push(w);
+        return;
+      }
+      // Case B: suggestion's last word starts with the typed last token
+      const words = s.split(/\s+/);
+      const w = words[words.length - 1];
+      if (w && w.toLowerCase().startsWith(lowLast) && w.toLowerCase() !== lowLast) {
+        insertedWords.push(w);
+      }
+    });
+
+    const uniqueWords = [...new Set(insertedWords)];
+    // No match, or ambiguous (2+ distinct words) -> do not complete
+    if (uniqueWords.length !== 1) return;
+
+    // Append exactly one word to the last token
+    tokens[lastIdx] = lastTok + uniqueWords[0];
+    $text.val(tokens.join(""));
+    return;
+  }
   if (event.key === 'Escape') {
     event.preventDefault();
+    suggestionIdx = -1;
     $text.trigger("blur");
   } else if (event.key === 'Enter') {
     rawQuery = (String($text.val() ?? "")).trim();
     $text.val("");
+    suggestionIdx = -1;
     if (historyEnabled) {
       historyIdx += 1;
       if (historyContent[historyIdx]) {
@@ -417,7 +570,12 @@ $text.on("input", () => {
     return;
   }
   rawQuery = String($text.val());
+  suggestionIdx = -1;
   commandHelps[activePart].css({"display": "none"});
+
+  // Filter (dim) non-matching help entries using commandDefs
+  filterHelp();
+
   parts.some((part: string) => {
     const ptc: string = part ? (part == "engine-commands" ? "engine ~ " : part+" ") : "";
     if (rawQuery.startsWith(`/${ptc}`)) {
@@ -435,4 +593,3 @@ $(document.body).on("keydown", (event: JQuery.KeyboardEventBase) => {
     $text.trigger("focus");
   }
 });
-

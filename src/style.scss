@@ -125,6 +125,11 @@ code {
 
       p {
         margin-bottom: 0;
+        transition: .3s filter ease-out;
+
+        &.ign {
+          filter: blur(4px);
+        }
       }
     }
   }
